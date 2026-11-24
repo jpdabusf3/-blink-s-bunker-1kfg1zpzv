@@ -477,10 +477,15 @@ routerAdd(
         var estado = rec.getString('state') || ''
 
         var parsedAddr = parseFreeTextAddress(rawAddress)
-        var cep = parsedAddr.cep
-        var logradouro = parsedAddr.logradouro
-        var numero = parsedAddr.numero
-        var bairro = parsedAddr.bairro
+
+        // Os campos proprios da conta tem prioridade sobre o texto livre: o CEP
+        // carregado pela Receita (migracoes 0152-0156) vive em `cep`, nao em `address`.
+        // Sem isso o enriquecimento tratava conta com CEP como se nao tivesse nada.
+        var cepCampo = String(rec.getString('cep') || '').replace(/\D/g, '')
+        var cep = cepCampo.length === 8 ? cepCampo : parsedAddr.cep
+        var logradouro = rec.getString('logradouro') || parsedAddr.logradouro
+        var numero = rec.getString('numero') || parsedAddr.numero
+        var bairro = rec.getString('bairro') || parsedAddr.bairro
 
         var hasAllInitial = !!(cep && logradouro && numero && bairro && cidade && estado)
         var addressStatus = hasAllInitial ? 'complete' : 'partial'
