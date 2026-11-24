@@ -244,7 +244,41 @@ routerAdd(
     }
 
     // ViaCEP por CEP — só retorna dados CONFIRMADOS pela fonte
+    // Fonte de CEP: BrasilAPI. A ViaCEP (viacep.com.br) esta inacessivel a partir do
+    // backend Skip ("connect: no route to host"), o que fazia todo enriquecimento
+    // cair em 'failed'. A BrasilAPI responde e devolve rua, bairro, cidade e UF.
+    function fetchCepData(cepDigits) {
+      try {
+        var res = $http.send({
+          url: 'https://brasilapi.com.br/api/cep/v2/' + cepDigits,
+          method: 'GET',
+          timeout: 12,
+          headers: { 'User-Agent': 'BlinkBiotech/1.0' },
+        })
+        if (res.statusCode !== 200) return null
+        var d = res.json
+        if (typeof d === 'string') d = JSON.parse(d)
+        if (!d || d.errors) return null
+        return {
+          cep: d.cep || '',
+          logradouro: d.street || '',
+          bairro: d.neighborhood || '',
+          localidade: d.city || '',
+          uf: d.state || '',
+        }
+      } catch (err) {
+        $app
+          .logger()
+          .warn('enrich-client-data: BrasilAPI error', 'cep', cepDigits, 'error', String(err))
+        return null
+      }
+    }
+
     function fetchViaCepByCep(cepDigits) {
+      return fetchCepData(cepDigits)
+    }
+
+    function fetchViaCepByCepLegacy(cepDigits) {
       try {
         var url = 'https://viacep.com.br/ws/' + cepDigits + '/json/'
         var res = $http.send({ url: url, method: 'GET', timeout: 10 })
@@ -267,6 +301,12 @@ routerAdd(
 
     // ViaCEP por UF / cidade / logradouro
     function fetchViaCepByAddress(uf, cidade, logradouro) {
+      // A BrasilAPI nao busca por endereco; sem CEP nao ha o que consultar aqui.
+      // O enriquecimento passa a depender de CEP, que e o dado confiavel.
+      return null
+    }
+
+    function fetchViaCepByAddressLegacy(uf, cidade, logradouro) {
       try {
         var cleanUf = encodeURIComponent(String(uf || '').trim())
         var cleanCidade = encodeURIComponent(String(cidade || '').trim())
