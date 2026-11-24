@@ -341,16 +341,32 @@ routerAdd(
 
     var CHUNK_SIZE = 20
     var records = []
-    var poolFilter = force ? 'is_deleted != true' : "is_deleted != true && address_status ~ ''"
+    // Pool = clientes vivos que ainda precisam de enriquecimento. "~ ''" nao e
+    // operador valido de filtro no PocketBase (vira expressao inteira e o
+    // countRecords falha); o criterio correto e o status diferente de 'complete'.
+    // Clientes sem address_status nenhum entram no pool pelo segundo termo.
+    // Fora do pool: 'complete' (ja resolvido) e 'failed'/'inconsistent' (ja tentado
+    // e sem fonte) — sem isso o lote nunca termina, porque a contagem nunca zera.
+    var pendingFilter =
+      "is_deleted != true && address_status != 'complete' && address_status != 'failed' && address_status != 'inconsistent'"
+    var poolFilter = force ? 'is_deleted != true' : pendingFilter
     var pageOffset = 0
     var totalPool = 0
 
-    try {
-      totalPool = $app.countRecords('factories', poolFilter)
-    } catch (countErr) {
-      console.warn('enrich-client-data: countRecords error', 'err', String(countErr))
-      totalPool = 0
+    // $app.countRecords nao existe no PocketBase v0.36 (so no v5): usa a busca
+    // com limite 1 e le o totalItems, que e o caminho suportado.
+    function countPool(flt) {
+      try {
+        var probe = $app.findRecordsByFilter('factories', flt, '', 1, 0)
+        if (probe && typeof probe.totalItems === 'number') return probe.totalItems
+        return probe ? probe.length : 0
+      } catch (countErr) {
+        console.warn('enrich-client-data: countPool error', 'err', String(countErr))
+        return 0
+      }
     }
+
+    totalPool = countPool(poolFilter)
 
     if (mode === 'single') {
       try {
@@ -581,7 +597,9 @@ routerAdd(
 
     var remaining = 0
     try {
-      remaining = $app.countRecords('factories', "is_deleted != true && address_status ~ ''")
+      var after = $app.findRecordsByFilter('factories', pendingFilter, '', 1, 0)
+      remaining =
+        after && typeof after.totalItems === 'number' ? after.totalItems : after ? after.length : 0
     } catch (_) {
       remaining = 0
     }
