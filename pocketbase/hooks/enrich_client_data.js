@@ -353,13 +353,20 @@ routerAdd(
     var pageOffset = 0
     var totalPool = 0
 
-    // $app.countRecords nao existe no PocketBase v0.36 (so no v5): usa a busca
-    // com limite 1 e le o totalItems, que e o caminho suportado.
+    // $app.countRecords nao existe no PocketBase v0.36. findRecordsByFilter devolve
+    // um array simples (sem totalItems), entao a contagem percorre em paginas de 500.
     function countPool(flt) {
       try {
-        var probe = $app.findRecordsByFilter('factories', flt, '', 1, 0)
-        if (probe && typeof probe.totalItems === 'number') return probe.totalItems
-        return probe ? probe.length : 0
+        var n = 0
+        var off = 0
+        while (true) {
+          var page = $app.findRecordsByFilter('factories', flt, '', 500, off)
+          var got = page ? page.length : 0
+          n += got
+          if (got < 500) break
+          off += got
+        }
+        return n
       } catch (countErr) {
         console.warn('enrich-client-data: countPool error', 'err', String(countErr))
         return 0
@@ -595,14 +602,7 @@ routerAdd(
 
     // ---------- Resumo do chunk ----------
 
-    var remaining = 0
-    try {
-      var after = $app.findRecordsByFilter('factories', pendingFilter, '', 1, 0)
-      remaining =
-        after && typeof after.totalItems === 'number' ? after.totalItems : after ? after.length : 0
-    } catch (_) {
-      remaining = 0
-    }
+    var remaining = countPool(pendingFilter)
     if (mode === 'single') remaining = 0
 
     var hasMore = false
