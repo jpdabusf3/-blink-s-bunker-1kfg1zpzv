@@ -26,9 +26,22 @@ import { getMatrizVendas, type MatrizVenda } from '@/services/matriz-vendas'
 import { getVendedoresGestao, type GestaoTecnica } from '@/services/gestao-tecnica'
 import { MatrizVendaForm } from '@/components/MatrizVendaForm'
 
-const PAISES = ['Brasil', 'Paraguai', 'Chile']
+const PAISES = ['Brasil', 'Paraguai', 'Chile', 'Estados Unidos']
 const CARTEIRAS = ['AVES', 'PETS', 'RUMINANTES', 'SUINOS', 'AQUA']
-const MESES = ['janeiro', 'fevereiro', 'maro', 'abril', 'maio', 'junho', 'julho', 'agosto']
+const MESES = [
+  'janeiro',
+  'fevereiro',
+  'março',
+  'abril',
+  'maio',
+  'junho',
+  'julho',
+  'agosto',
+  'setembro',
+  'outubro',
+  'novembro',
+  'dezembro',
+]
 
 interface FilterSelectProps {
   label: string
@@ -209,6 +222,8 @@ export function MatrizVendasReport() {
                 <TableRow>
                   <TableHead>País</TableHead>
                   <TableHead>Carteira</TableHead>
+                  <TableHead>Grupo Cliente</TableHead>
+                  <TableHead>Razão Social</TableHead>
                   <TableHead>Mês</TableHead>
                   <TableHead>Vendedor</TableHead>
                   <TableHead className="text-right">Valor</TableHead>
@@ -218,7 +233,7 @@ export function MatrizVendasReport() {
               <TableBody>
                 {filtered.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center text-muted-foreground h-16">
+                    <TableCell colSpan={8} className="text-center text-muted-foreground h-16">
                       Nenhum registro encontrado.
                     </TableCell>
                   </TableRow>
@@ -227,6 +242,12 @@ export function MatrizVendasReport() {
                     <TableRow key={d.id}>
                       <TableCell className="font-medium">{d.pais}</TableCell>
                       <TableCell>{d.carteira}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">
+                        {d.grupo_cliente || '-'}
+                      </TableCell>
+                      <TableCell className="max-w-[280px] truncate" title={d.razao_social}>
+                        {d.razao_social || '-'}
+                      </TableCell>
                       <TableCell className="capitalize">{d.mes}</TableCell>
                       <TableCell className="text-sm">
                         {d.expand?.vendedor_id?.nome || '-'}
