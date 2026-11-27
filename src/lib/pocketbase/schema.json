@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-27T15:58:04.363Z",
+  "generatedAt": "2026-11-27T19:51:48.289Z",
   "collections": [
     {
       "name": "users",
@@ -2097,7 +2097,8 @@
       "indexes": [
         "CREATE INDEX idx_matriz_vendas_pais_carteira_mes ON matriz_vendas (pais, carteira, mes)",
         "CREATE INDEX `idx_matriz_vendas_gestor_tecnico_id` ON `matriz_vendas` (gestor_tecnico_id)",
-        "CREATE INDEX `idx_matriz_vendas_vendedor_id` ON `matriz_vendas` (vendedor_id)"
+        "CREATE INDEX `idx_matriz_vendas_vendedor_id` ON `matriz_vendas` (vendedor_id)",
+        "CREATE UNIQUE INDEX idx_matriz_vendas_lancamento ON matriz_vendas (pais, carteira, grupo_cliente, razao_social, mes)"
       ]
     },
     {
