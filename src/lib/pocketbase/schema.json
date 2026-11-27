@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-27T20:51:33.847Z",
+  "generatedAt": "2026-11-27T20:52:33.586Z",
   "collections": [
     {
       "name": "users",
@@ -677,6 +677,12 @@
         {
           "name": "potencial_validado_em",
           "type": "date",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "potencial_nao_validado_valor",
+          "type": "number",
           "required": false,
           "system": false
         }
